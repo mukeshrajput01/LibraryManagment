@@ -1,0 +1,16 @@
+# Ignore node modules folder
+node_modules/
+
+# Ignore environment file
+.env
+
+# Ignore VS Code and logs
+.vscode/
+*.log
+
+# Ignore Mac or Windows temp files
+.DS_Store
+Thumbs.db
+
+# Ignore database file if local
+library.db
