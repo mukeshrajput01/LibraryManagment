@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Book</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      margin-top: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+    }
+    button {
+      padding: 10px 15px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    a {
+      display: inline-block;
+      margin-top: 15px;
+      text-decoration: none;
+      color: #007bff;
+    }
+  </style>
+</head>
+<body>
+  <h1>➕ Add a New Book</h1>
+
+  <form id="bookForm">
+    <label>Book Title:</label>
+    <input type="text" id="title" required placeholder="Enter book title" />
+
+    <label>Author:</label>
+    <input type="text" id="author" required placeholder="Enter author name" />
+
+    <button type="submit">Add Book</button>
+  </form>
+
+  <a href="listbook.html">⬅ Back to List</a>
+
+  <script>
+    document.getElementById("bookForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById("title").value;
+      const author = document.getElementById("author").value;
+
+      const response = await fetch("http://localhost:8081/books", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, author }),
+      });
+
+      if (response.ok) {
+        alert("✅ Book added successfully!");
+        window.location.href = "listbook.html";
+      } else {
+        alert("❌ Failed to add book!");
+      }
+    });
+  </script>
+</body>
+</html>
+
+

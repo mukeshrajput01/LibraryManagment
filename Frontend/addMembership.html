@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Membership</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #4b6cb7, #182848);
+      font-family: "Poppins", sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    form {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 12px;
+      width: 420px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+    button {
+      background: #23445d;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:hover {
+      background: #3c5c77;
+    }
+    .message {
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <form id="membershipForm">
+    <h2>Add Membership</h2>
+
+    <label for="name">Member Name:</label>
+    <input type="text" id="name" required />
+
+    <label for="email">Email:</label>
+    <input type="email" id="email" required />
+
+    <label for="phone">Phone:</label>
+    <input type="text" id="phone" required />
+
+    <label for="planType">Plan Type:</label>
+    <select id="planType" required>
+      <option value="">Select Plan</option>
+      <option value="Monthly">Monthly</option>
+      <option value="Quarterly">Quarterly</option>
+      <option value="Yearly">Yearly</option>
+    </select>
+
+    <label for="joinDate">Join Date:</label>
+    <input type="date" id="joinDate" required />
+
+    <label for="expiryDate">Expiry Date:</label>
+    <input type="date" id="expiryDate" required />
+
+    <button type="submit">Add Membership</button>
+    <p class="message" id="msg"></p>
+  </form>
+
+  <script>
+    document.getElementById("membershipForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        planType: document.getElementById("planType").value,
+        joinDate: document.getElementById("joinDate").value,
+        expiryDate: document.getElementById("expiryDate").value,
+      };
+
+      const msg = document.getElementById("msg");
+
+      try {
+        const res = await fetch("http://localhost:8081/membership", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const result = await res.json();
+
+        msg.textContent = "✅ Membership added successfully!";
+        msg.style.color = "#90ee90";
+
+        e.target.reset();
+      } catch (err) {
+        msg.textContent = "❌ Error adding membership!";
+        msg.style.color = "#ff8080";
+      }
+    });
+  </script>
+</body>
+</html>

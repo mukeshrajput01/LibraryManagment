@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Return Book</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #16222A, #3A6073);
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    form {
+      background-color: rgba(255,255,255,0.1);
+      padding: 30px;
+      border-radius: 12px;
+      width: 400px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+    button {
+      background: #27496d;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #41729f;
+    }
+    table {
+      width: 100%;
+      color: white;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+    td, th {
+      border: 1px solid white;
+      padding: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <h2>Return Issued Book</h2>
+    <form id="returnBookForm">
+      <label>Book Name:</label>
+      <input type="text" id="bookName" required>
+      <button type="submit">Return</button>
+    </form>
+
+    <h3>📚 Currently Issued Books</h3>
+    <table id="issuedBooksTable">
+      <thead>
+        <tr>
+          <th>Book</th>
+          <th>User</th>
+          <th>Return Date</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const tableBody = document.querySelector("#issuedBooksTable tbody");
+    const issuedBooks = JSON.parse(localStorage.getItem("issuedBooks")) || [];
+
+    // Show all issued books
+    function displayIssuedBooks() {
+      tableBody.innerHTML = "";
+      issuedBooks.forEach(book => {
+        const row = `<tr><td>${book.book}</td><td>${book.user}</td><td>${book.returnDate}</td></tr>`;
+        tableBody.innerHTML += row;
+      });
+    }
+
+    displayIssuedBooks();
+
+    document.getElementById("returnBookForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const bookName = document.getElementById("bookName").value.trim();
+      const index = issuedBooks.findIndex(b => b.book.toLowerCase() === bookName.toLowerCase());
+
+      if (index !== -1) {
+        issuedBooks.splice(index, 1);
+        localStorage.setItem("issuedBooks", JSON.stringify(issuedBooks));
+        alert("✅ Book returned successfully!");
+        displayIssuedBooks();
+        e.target.reset();
+      } else {
+        alert("❌ Book not found in issued list!");
+      }
+    });
+  </script>
+</body>
+</html>
+

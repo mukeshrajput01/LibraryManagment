@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Memberships</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #283c86, #45a247);
+      font-family: "Poppins", sans-serif;
+      color: white;
+      padding: 30px 60px;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    tr:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    a {
+      color: #fff;
+      text-decoration: none;
+      background: #23445d;
+      padding: 10px 15px;
+      border-radius: 6px;
+      transition: 0.3s;
+    }
+    a:hover {
+      background: #3c5c77;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>📋 Membership List</h2>
+    <a href="addMembership.html">➕ Add New Membership</a>
+  </header>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Plan</th>
+        <th>Join Date</th>
+        <th>Expiry Date</th>
+      </tr>
+    </thead>
+    <tbody id="membershipTable"></tbody>
+  </table>
+
+  <script>
+    async function fetchMemberships() {
+      try {
+        const res = await fetch("http://localhost:8081/membership");
+        const data = await res.json();
+
+        const tbody = document.getElementById("membershipTable");
+        tbody.innerHTML = "";
+
+        data.forEach((m) => {
+          const row = `<tr>
+            <td>${m.id}</td>
+            <td>${m.name}</td>
+            <td>${m.email}</td>
+            <td>${m.phone}</td>
+            <td>${m.planType}</td>
+            <td>${m.joinDate}</td>
+            <td>${m.expiryDate}</td>
+          </tr>`;
+          tbody.innerHTML += row;
+        });
+      } catch (err) {
+        alert("❌ Failed to load memberships!");
+      }
+    }
+
+    fetchMemberships();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fine Payment</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #1f4037, #99f2c8);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #fff;
+    }
+    form {
+      background-color: rgba(255, 255, 255, 0.15);
+      padding: 30px;
+      border-radius: 12px;
+      width: 400px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+    button {
+      background: #23445d;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:hover {
+      background: #3c5c77;
+    }
+    #fineDetails {
+      margin-top: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <form id="fineForm">
+    <h2>Fine Payment System</h2>
+    <label>Book Name:</label>
+    <input type="text" id="bookName" required />
+
+    <label>Due Date:</label>
+    <input type="date" id="dueDate" required />
+
+    <label>Actual Return Date:</label>
+    <input type="date" id="returnDate" required />
+
+    <button type="submit">Check Fine</button>
+
+    <div id="fineDetails"></div>
+  </form>
+
+  <script>
+    document.getElementById("fineForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const bookName = document.getElementById("bookName").value.trim();
+      const dueDate = document.getElementById("dueDate").value;
+      const returnDate = document.getElementById("returnDate").value;
+      const fineDetails = document.getElementById("fineDetails");
+
+      const diffDays =
+        Math.floor((new Date(returnDate) - new Date(dueDate)) / (1000 * 3600 * 24)) || 0;
+
+      if (diffDays <= 0) {
+        fineDetails.innerHTML = `<p style="color:lightgreen;">✅ No fine! Book returned on time.</p>`;
+        return;
+      }
+
+      const fine = diffDays * 10;
+
+      fineDetails.innerHTML = `
+        <p>⚠️ Late by <b>${diffDays}</b> days.</p>
+        <p>Fine Amount: <b>₹${fine}</b></p>
+        <button id="payFineBtn">Pay Fine</button>
+      `;
+
+      document.getElementById("payFineBtn").addEventListener("click", async () => {
+        // Save in localStorage
+        const fines = JSON.parse(localStorage.getItem("fines")) || [];
+        fines.push({ bookName, dueDate, returnDate, fineAmount: fine });
+        localStorage.setItem("fines", JSON.stringify(fines));
+
+        // Send to backend
+        try {
+          await fetch("http://localhost:8081/fine", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ bookName, dueDate, returnDate, fineAmount: fine }),
+          });
+        } catch (err) {
+          console.error("Error saving to backend:", err);
+        }
+
+        alert(`✅ Fine of ₹${fine} paid successfully for ${bookName}!`);
+        fineDetails.innerHTML = `<p style="color:lightgreen;">💰 Fine Paid Successfully!</p>`;
+        e.target.reset();
+      });
+    });
+  </script>
+</body>
+</html>
+

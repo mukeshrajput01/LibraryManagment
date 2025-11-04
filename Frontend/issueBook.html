@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Issue Book</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #2b5876, #4e4376);
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding-top: 40px;
+    }
+    form {
+      background-color: rgba(255,255,255,0.1);
+      padding: 30px;
+      border-radius: 12px;
+      width: 400px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      margin-bottom: 30px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+    button {
+      background: #23445d;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #3c5c77;
+    }
+    .error {
+      color: #ff8080;
+      text-align: center;
+    }
+    table {
+      width: 80%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background-color: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    th {
+      background-color: rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <form id="issueBookForm">
+    <h2>Issue Book</h2>
+    <label>Book Name:</label>
+    <input type="text" id="book" required>
+
+    <label>User Name:</label>
+    <input type="text" id="user" required>
+
+    <label>Issue Date:</label>
+    <input type="date" id="issueDate" required>
+
+    <label>Return Date (Max 15 days):</label>
+    <input type="date" id="returnDate" required>
+
+    <button type="submit">Issue</button>
+    <p id="errorMsg" class="error"></p>
+  </form>
+
+  <h2>📚 Issued Book List</h2>
+  <table id="bookList">
+    <thead>
+      <tr>
+        <th>Book Name</th>
+        <th>User</th>
+        <th>Issue Date</th>
+        <th>Return Date</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const form = document.getElementById("issueBookForm");
+    const bookList = document.querySelector("#bookList tbody");
+    const error = document.getElementById("errorMsg");
+
+    // Load saved books from localStorage
+    let issuedBooks = [];
+    if (localStorage.getItem("issuedBooks")) {
+      issuedBooks = JSON.parse(localStorage.getItem("issuedBooks"));
+      renderTable();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const book = document.getElementById("book").value.trim();
+      const user = document.getElementById("user").value.trim();
+      const issueDate = new Date(document.getElementById("issueDate").value);
+      const returnDate = new Date(document.getElementById("returnDate").value);
+      const diff = (returnDate - issueDate) / (1000 * 3600 * 24);
+
+      if (diff <= 0 || diff > 15) {
+        error.textContent = "❌ Return date must be within 1 to 15 days from issue date.";
+        return;
+      }
+
+      const newBook = {
+        book,
+        user,
+        issueDate: issueDate.toISOString().split("T")[0],
+        returnDate: returnDate.toISOString().split("T")[0]
+      };
+
+      issuedBooks.push(newBook);
+      localStorage.setItem("issuedBooks", JSON.stringify(issuedBooks));
+
+      renderTable();
+      error.textContent = "";
+      form.reset();
+
+      // Success message shown below form
+      const msg = document.createElement("p");
+      msg.textContent = "✅ Book issued successfully!";
+      msg.style.color = "#7CFC00";
+      msg.style.textAlign = "center";
+      form.appendChild(msg);
+      setTimeout(() => msg.remove(), 2000);
+    });
+
+    function renderTable() {
+      bookList.innerHTML = "";
+      issuedBooks.forEach(b => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${b.book}</td>
+          <td>${b.user}</td>
+          <td>${b.issueDate}</td>
+          <td>${b.returnDate}</td>
+        `;
+        bookList.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>
